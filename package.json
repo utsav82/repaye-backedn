@@ -1,0 +1,53 @@
+{
+  "name": "paye-backend",
+  "version": "1.0.0",
+  "description": "Paye - Expense Tracking Microservices",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:expense\" \"npm run dev:notification\" \"npm run dev:user\" \"npm run dev:balance\"",
+    "dev:gateway": "cd gateway && npm run dev",
+    "dev:auth": "cd services/auth-service && npm run dev",
+    "dev:expense": "cd services/expense-service && npm run dev",
+    "dev:notification": "cd services/notification-service && npm run dev",
+    "dev:user": "cd services/user-service && npm run dev",
+    "dev:balance": "cd services/balance-service && npm run dev",
+    "build": "npm run build:gateway && npm run build:services",
+    "build:gateway": "cd gateway && npm run build",
+    "build:services": "npm run build --prefix services/auth-service && npm run build --prefix services/expense-service && npm run build --prefix services/notification-service && npm run build --prefix services/user-service && npm run build --prefix services/balance-service",
+    "start": "npm run start:gateway && npm run start:services",
+    "start:gateway": "cd gateway && npm start",
+    "start:services": "npm run start --prefix services/auth-service && npm run start --prefix services/expense-service && npm run start --prefix services/notification-service && npm run start --prefix services/user-service && npm run start --prefix services/balance-service",
+    "install:all": "npm install && cd gateway && npm install && cd ../services/auth-service && npm install && cd ../expense-service && npm install && cd ../notification-service && npm install && cd ../user-service && npm install && cd ../balance-service && npm install",
+    "migrate": "cd services/expense-service && npm run migrate",
+    "test": "npm run test --prefix services/auth-service && npm run test --prefix services/expense-service && npm run test --prefix services/notification-service && npm run test --prefix services/user-service && npm run test --prefix services/balance-service",
+    "lint": "npm run lint --prefix gateway && npm run lint --prefix services/auth-service && npm run lint --prefix services/expense-service && npm run lint --prefix services/notification-service && npm run lint --prefix services/user-service && npm run lint --prefix services/balance-service",
+    "docker:dev": "docker-compose up -d",
+    "docker:prod": "docker-compose -f docker-compose.prod.yml up -d",
+    "docker:build": "docker-compose build",
+    "docker:rebuild": "docker-compose up --build -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:clean": "docker-compose down -v --remove-orphans && docker system prune -f"
+  },
+  "keywords": [
+    "microservices",
+    "expense-tracking",
+    "nodejs",
+    "typescript",
+    "docker"
+  ],
+  "author": "Paye Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3"
+  },
+  "workspaces": [
+    "gateway",
+    "services/*"
+  ],
+  "dependencies": {
+    "@types/jsonwebtoken": "^9.0.10",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

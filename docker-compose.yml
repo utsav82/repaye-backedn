@@ -1,0 +1,112 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: paye-postgres
+    environment:
+      POSTGRES_DB: paye_db
+      POSTGRES_USER: paye_user
+      POSTGRES_PASSWORD: paye_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - paye-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U paye_user -d paye_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7
+    container_name: paye-redis
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: paye-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
+    ports:
+      - "${PGADMIN_PORT}:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  gateway:
+    build: ./gateway
+    container_name: paye-gateway
+    ports:
+      - "${GATEWAY_PORT}:3000"
+    env_file:
+      - .env
+    depends_on:
+      - auth-service
+      - expense-service
+      - notification-service
+      - user-service
+      - balance-service
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  auth-service:
+    build: ./auth-service
+    container_name: paye-auth
+    env_file:
+      - .env
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  expense-service:
+    build: ./expense-service
+    container_name: paye-expense
+    env_file:
+      - .env
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  notification-service:
+    build: ./notification-service
+    container_name: paye-notification
+    env_file:
+      - .env
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  user-service:
+    build: ./user-service
+    container_name: paye-user
+    env_file:
+      - .env
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+  balance-service:
+    build: ./balance-service
+    container_name: paye-balance
+    env_file:
+      - .env
+    networks:
+      - paye-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  paye-network:
+    driver: bridge
